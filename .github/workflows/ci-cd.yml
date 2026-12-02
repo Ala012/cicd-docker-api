@@ -6,7 +6,7 @@ on:
   pull_request:
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/task-api
+  IMAGE: ghcr.io/ala012/task-api  # en minuscules : obligatoire pour les registres Docker
 
 jobs:
   test:
