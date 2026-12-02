@@ -1,0 +1,32 @@
+{
+  "uid": "task-api",
+  "title": "Task API - Vue d'ensemble",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "stat", "title": "Requêtes / s", "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum(rate(http_requests_total[1m]))", "refId": "A"}]},
+    {"id": 2, "type": "stat", "title": "Taux d'erreurs 4xx/5xx (%)", "gridPos": {"x": 6, "y": 0, "w": 6, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 5}, {"color": "red", "value": 20}]}}},
+     "targets": [{"expr": "100 * sum(rate(http_requests_total{status=~\"[45]..\"}[1m])) / sum(rate(http_requests_total[1m]))", "refId": "A"}]},
+    {"id": 3, "type": "stat", "title": "Tâches (terminées)", "gridPos": {"x": 12, "y": 0, "w": 6, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "tasks_total{done=\"true\"}", "refId": "A"}]},
+    {"id": 4, "type": "stat", "title": "Tâches (en cours)", "gridPos": {"x": 18, "y": 0, "w": 6, "h": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "tasks_total{done=\"false\"}", "refId": "A"}]},
+    {"id": 5, "type": "timeseries", "title": "Requêtes / s par route et statut", "gridPos": {"x": 0, "y": 4, "w": 12, "h": 9},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum by (method, path, status) (rate(http_requests_total[1m]))", "legendFormat": "{{method}} {{path}} {{status}}", "refId": "A"}]},
+    {"id": 6, "type": "timeseries", "title": "Latence p50 / p95 / p99", "gridPos": {"x": 12, "y": 4, "w": 12, "h": 9},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "fieldConfig": {"defaults": {"unit": "s"}},
+     "targets": [
+       {"expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))", "legendFormat": "p50", "refId": "A"},
+       {"expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))", "legendFormat": "p95", "refId": "B"},
+       {"expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[1m])))", "legendFormat": "p99", "refId": "C"}]}
+  ]
+}

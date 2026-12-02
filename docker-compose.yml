@@ -1,0 +1,32 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["api-data:/data"]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+    depends_on: [api]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+  # Générateur de trafic pour alimenter les dashboards
+  traffic:
+    image: python:3.12-slim
+    volumes: ["./monitoring/traffic.py:/traffic.py:ro"]
+    command: python /traffic.py http://api:8000
+    depends_on: [api]
+    profiles: ["demo"]
+
+volumes:
+  api-data:
